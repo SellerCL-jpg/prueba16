@@ -1,0 +1,177 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
+  const [showHelpMenu, setShowHelpMenu] = useState(false);
+  const [selectedQuestion, setSelectedQuestion] = useState(null);
+  const [rating, setRating] = useState(0);
+
+  const questions = [
+    {
+      q: "How do I pay?",
+      a: "You can pay through CashApp using the Pay Now button.",
+    },
+    {
+      q: "How long does it take?",
+      a: "Delivery is usually completed within 1–5 minutes after payment.",
+    },
+    {
+      q: "What if I need support?",
+      a: "You can always contact support through the IG button on the main page.",
+    },
+  ];
+
+  const reviews = [
+    {
+      name: "Kevin",
+      text: "Fast delivery and works perfect.",
+    },
+    {
+      name: "Valentino",
+      text: "Legit 10/10, highly recommended.",
+    },
+    {
+      name: "Liam",
+      text: "Super easy and fast.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-black text-white p-4 relative">
+      {/* MENU BUTTON */}
+      <button
+        onClick={() => setMenuOpen(!menuOpen)}
+        className="absolute top-4 left-4 z-50"
+      >
+        {menuOpen ? <X size={32} /> : <Menu size={32} />}
+      </button>
+
+      {/* SLIDE MENU */}
+      {menuOpen && (
+        <motion.div
+          initial={{ x: -200, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          className="absolute top-0 left-0 w-56 h-full bg-zinc-900 p-5 shadow-xl z-40 space-y-4"
+        >
+          <button
+            className="w-full text-left text-lg"
+            onClick={() => {
+              setShowReviews(true);
+              setMenuOpen(false);
+            }}
+          >
+            ⭐ Reviews
+          </button>
+          <button
+            className="w-full text-left text-lg"
+            onClick={() => {
+              setShowHelpMenu(true);
+              setMenuOpen(false);
+            }}
+          >
+            ❓ Need Help?
+          </button>
+        </motion.div>
+      )}
+
+      {/* REVIEWS PAGE */}
+      {showReviews && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute top-0 left-0 w-full h-full bg-black p-6 overflow-y-auto"
+        >
+          <h1 className="text-3xl font-bold mb-4">Reviews</h1>
+          {reviews.map((r, i) => (
+            <Card key={i} className="bg-zinc-800 mb-4">
+              <CardContent className="p-4">
+                <p className="text-xl font-bold">{r.name}</p>
+                <p className="opacity-80">{r.text}</p>
+              </CardContent>
+            </Card>
+          ))}
+
+          <Button className="mt-4" onClick={() => setShowReviews(false)}>
+            Back
+          </Button>
+        </motion.div>
+      )}
+
+      {/* HELP MENU */}
+      {showHelpMenu && !selectedQuestion && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute top-0 left-0 w-full h-full bg-black p-6"
+        >
+          <h1 className="text-3xl font-bold mb-4">Help Center</h1>
+          {questions.map((item, i) => (
+            <Card
+              key={i}
+              className="bg-zinc-800 mb-4 cursor-pointer"
+              onClick={() => setSelectedQuestion(item)}
+            >
+              <CardContent className="p-4 text-xl">{item.q}</CardContent>
+            </Card>
+          ))}
+
+          <Button onClick={() => setShowHelpMenu(false)}>Back</Button>
+        </motion.div>
+      )}
+
+      {/* ANSWERS */}
+      {selectedQuestion && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute top-0 left-0 w-full h-full bg-black p-6"
+        >
+          <h1 className="text-3xl font-bold mb-2">{selectedQuestion.q}</h1>
+          <p className="opacity-90 text-lg mb-6">{selectedQuestion.a}</p>
+
+          <p className="text-xl mb-2">Was this helpful?</p>
+          <div className="flex space-x-2 mb-6">
+            {[1, 2, 3, 4, 5].map((num) => (
+              <button
+                key={num}
+                onClick={() => setRating(num)}
+                className={`text-3xl ${rating >= num ? "text-yellow-400" : "text-gray-500"}`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+
+          <Button className="mr-4" onClick={() => setSelectedQuestion(null)}>
+            Back
+          </Button>
+          <Button onClick={() => setShowHelpMenu(false)}>Close</Button>
+        </motion.div>
+      )}
+
+      {/* MAIN PAGE */}
+      {!showReviews && !showHelpMenu && !selectedQuestion && (
+        <div className="pt-20 text-center">
+          <h1 className="text-4xl font-extrabold mb-4">CashApp Boost Service</h1>
+          <p className="text-xl opacity-80 mb-6">
+            Price: <span className="font-bold text-green-400">$25</span>
+          </p>
+
+          <div className="space-y-4 mt-10">
+            <a href="https://instagram.com" target="_blank">
+              <Button className="w-full text-lg py-6">Go to Instagram</Button>
+            </a>
+
+            <Button className="w-full text-lg py-6">Pay Now</Button>
+            <Button className="w-full text-lg py-6">Send Proof</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
